@@ -1,0 +1,8 @@
+{
+ "checkedAt": "2026-12-08",
+ "mode": "manual-only",
+ "disruptions": [
+   {"type":"cancel","service":"sanko","from":"2026-12-31","to":"2027-01-03","source":"https://sankohkisen.jp/news/notice/20261202-178/"},
+   {"type":"cancel","service":"kanayama","from":"2026-12-31","to":"2027-01-03","source":"https://sankohkisen.jp/news/notice/20261202-178/"}
+ ]
+}

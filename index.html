@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f2fbff">
+  <meta name="description" content="上島町への船・バスの乗り継ぎを、地図と時刻表で調べられる非公式の経路検索。">
+  <meta property="og:title" content="AQUA TRANSIT — 上島町の経路検索">
+  <meta property="og:description" content="福山・尾道・今治・松山と上島町をつなぐ、船とバスの経路検索。">
+  <meta property="og:type" content="website">
+  <title>AQUA TRANSIT — 上島町の経路検索</title>
+  <link rel="icon" href="./icon-192.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip" href="#planner">経路検索へ移動</a>
+  <header class="sitehead">
+    <a class="brand" href="./" aria-label="AQUA TRANSIT ホーム">
+      <img src="./icon-192.png" alt="" width="43" height="43">
+      <span><b>AQUA TRANSIT</b><small>上島町の経路検索</small></span>
+    </a>
+    <nav aria-label="メインメニュー">
+      <button type="button" class="nav-btn current" id="plan-nav" aria-current="page"><i data-icon="route"></i><span>経路検索</span></button>
+      <button type="button" class="nav-btn" id="schedule-nav"><i data-icon="clock"></i><span>時刻表</span></button>
+      <button type="button" class="nav-btn" id="source-nav"><i data-icon="layers"></i><span>運航・データ</span></button>
+    </nav>
+  </header>
+  <main id="planner">
+    <section class="planning" aria-labelledby="heading">
+      <div class="intro">
+        <p class="region"><i data-icon="pin"></i> 瀬戸内海・上島町</p>
+        <h1 id="heading">島をつなぐ、<br> 経路検索。</h1>
+        <p class="intro-description">船とバスの乗り継ぎを、地図と時刻表で検索。</p>
+        <button class="subtle example-button" id="route-example" type="button" hidden disabled><i data-icon="route"></i> 福山駅から生名立石港への例を表示</button>
+      </div>
+      <form id="route-form" autocomplete="off">
+        <div class="fields">
+          <div class="field">
+            <span class="origin-marker" aria-hidden="true"></span>
+            <div class="place-field">
+              <label for="origin">出発地</label>
+              <input id="origin" type="text" placeholder="港・施設・住所・座標" aria-autocomplete="list" aria-controls="origin-options" aria-expanded="false" role="combobox" enterkeyhint="search">
+              <div class="suggest" id="origin-options" role="listbox" hidden></div>
+            </div>
+            <button class="icon-button field-action" type="button" id="gps" title="現在地を使う" aria-label="現在地を出発地にする"><i data-icon="locate"></i></button>
+          </div>
+          <div class="field">
+            <span class="destination-marker" aria-hidden="true"></span>
+            <div class="place-field">
+              <label for="destination">目的地</label>
+              <input id="destination" type="text" placeholder="港・施設・住所・座標" aria-autocomplete="list" aria-controls="destination-options" aria-expanded="false" role="combobox" enterkeyhint="go">
+              <div class="suggest" id="destination-options" role="listbox" hidden></div>
+            </div>
+            <button class="icon-button field-action" type="button" id="swap" title="出発地と目的地を入れ替える" aria-label="出発地と目的地を入れ替える"><i data-icon="swap"></i></button>
+          </div>
+        </div>
+        <div class="pin-actions">
+          <button id="pick-origin" type="button"><i data-icon="pin"></i> 地図で出発地</button>
+          <button id="pick-destination" type="button"><i data-icon="pin"></i> 地図で目的地</button>
+          <button id="show-map" type="button"><i data-icon="map"></i> 地図を見る</button>
+        </div>
+        <fieldset>
+          <legend>移動手段</legend>
+          <div class="segments mode">
+            <label><input name="mode" type="radio" value="w" checked><span><i data-icon="walk"></i> 徒歩</span></label>
+            <label><input name="mode" type="radio" value="b"><span><i data-icon="bike"></i> 自転車</span></label>
+            <label><input name="mode" type="radio" value="c"><span><i data-icon="car"></i> 自動車</span></label>
+          </div>
+        </fieldset>
+        <div id="vehicle-options" class="vehicle" hidden>
+          <label for="vehicle-length">車長（m）</label>
+          <input id="vehicle-length" type="number" value="4.5" min="2" max="6" step="0.1" inputmode="decimal">
+          <small>普通乗用車 2〜6m・運転者1名</small>
+        </div>
+        <fieldset>
+          <legend>検索時刻 <span class="muted">日本時間</span></legend>
+          <div class="segments time">
+            <label><input name="time" type="radio" value="now" checked><span>今すぐ</span></label>
+            <label><input name="time" type="radio" value="depart"><span>出発時刻</span></label>
+            <label><input name="time" type="radio" value="arrive"><span>到着期限</span></label>
+          </div>
+        </fieldset>
+        <div id="date-options" class="date-fields" hidden>
+          <label>日付<input id="date" type="date" required disabled></label>
+          <label>時刻<input id="time" type="time" required disabled></label>
+        </div>
+        <button class="primary search-button" type="submit" id="search" disabled><i data-icon="search"></i> 経路を検索</button>
+        <p id="form-message" class="form-message" role="status"></p>
+      </form>
+    </section>
+
+    <section class="map-column" aria-labelledby="map-title">
+      <div class="map-card" id="map-card">
+        <div class="map-head">
+          <div class="map-title"><span class="small-icon"><i data-icon="map"></i></span>
+            <div><h2 id="map-title">上島町・中四国の地図</h2><p id="map-subtitle">縮小して中四国全体を見る</p></div>
+          </div>
+          <div class="map-actions">
+            <button type="button" class="nearby-button" id="nearby" disabled><i data-icon="locate"></i> 周辺の交通</button>
+            <button type="button" class="icon-button map-fit" id="map-fit" title="中四国全体を表示" aria-label="中四国全体を表示" disabled><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="map-layers" aria-label="地図に表示する地点" role="group">
+          <button type="button" data-map-layer="all" aria-pressed="true">すべて</button>
+          <button type="button" data-map-layer="port" aria-pressed="false"><span class="map-key port-key"></span>港</button>
+          <button type="button" data-map-layer="bus" aria-pressed="false"><span class="map-key bus-key"></span>バス停</button>
+          <button type="button" data-map-layer="poi" aria-pressed="false"><span class="map-key poi-key"></span>施設・地名</button>
+
+        </div>
+        <div id="map-wrap" class="map-wrap">
+          <canvas id="map" tabindex="0" aria-label="上島町の地図。縮小すると中四国を表示。矢印キーで移動、プラスとマイナスで拡大縮小。Enter で地図中心付近の地点を選択。"></canvas>
+          <button id="map-kamijima" class="overview-marker" type="button" aria-label="上島町周辺へ拡大" hidden>上島町</button>
+          <div id="map-prompt" class="map-prompt" hidden>地図から地点を選んでください</div>
+          <div class="map-controls" aria-label="地図の拡大縮小">
+            <button type="button" class="icon-button" id="zoom-in" aria-label="地図を拡大"><i data-icon="plus"></i></button>
+            <button type="button" class="icon-button" id="zoom-out" aria-label="地図を縮小"><i data-icon="minus"></i></button>
+          </div>
+          <div class="map-scale">
+            <span id="scale"></span>
+            <div class="map-credits">
+              <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+              <a id="regional-map-credit" href="https://www.naturalearthdata.com/" target="_blank" rel="noopener" hidden>Natural Earth</a>
+            </div>
+          </div>
+        </div>
+        <div class="map-foot">
+          <span><b class="sample road"></b> 道路経路</span><span><b class="sample ferry"></b> 航路・バス</span><span>マーカーをタップして地点を選択</span>
+        </div>
+      </div>
+      <div class="freshness">
+        <span class="status-icon"><i data-icon="info"></i></span>
+        <div><strong>運航の最新状況は公式情報で確認</strong><p id="freshness">時刻表データを読み込んでいます。</p></div>
+        <button type="button" class="subtle" id="data-button">確認先</button>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <div class="results-head"><div><h2 id="results-title">検索結果</h2><p id="results-sub">出発地・目的地と時刻を指定してください。</p></div>
+        <button class="subtle" type="button" id="saved-nav"><i data-icon="bookmark"></i> 保存済み</button>
+      </div>
+      <div id="live-result" role="status" class="sr-only" aria-live="polite"></div>
+      <div id="results-list">
+        <div class="empty"><i data-icon="route"></i><p>条件を選ぶと、利用できる経路を表示します。</p></div>
+      </div>
+    </section>
+  </main>
+  <footer><span>AQUA TRANSIT</span><span>個人開発の非公式POC</span><a href="./map-data.html">地図データとライセンス</a><span id="online-state"></span></footer>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="dialog-head"><h2 id="panel-title"></h2>
+      <form method="dialog"><button class="icon-button" aria-label="閉じる"><i data-icon="close"></i></button></form>
+    </div>
+    <div id="panel-body"></div>
+  </dialog>
+  <noscript>経路検索を利用するには JavaScript を有効にしてください。</noscript>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
